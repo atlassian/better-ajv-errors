@@ -134,4 +134,23 @@ describe('Enum', () => {
       });
     });
   });
+
+  it.each([
+    [[0, 1], '(0, 1)'],
+    [[false, true], '(false, true)'],
+  ])('lists every allowed value of %j', (allowedValues, expected) => {
+    const jsonRaw = '{"id": 2}';
+    const error = new EnumValidationError(
+      {
+        keyword: 'enum',
+        dataPath: '/id',
+        schemaPath: '#/enum',
+        params: { allowedValues },
+        message: 'should be equal to one of the allowed values',
+      },
+      { data: { id: 2 }, schema: {}, jsonRaw, jsonAst: parse(jsonRaw) }
+    );
+
+    expect(error.print()[1]).toContain(expected);
+  });
 });

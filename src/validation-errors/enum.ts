@@ -21,7 +21,7 @@ export default class EnumValidationError extends BaseValidationError<EnumParams>
     const [firstValue, ...rest] = allowedValues;
     const allowedValuesMessage = rest.reduce<string>(
       (acc, value) => `${acc}, ${toText(value)}`,
-      toText(firstValue || '')
+      toText(firstValue ?? '')
     );
 
     const output = [
