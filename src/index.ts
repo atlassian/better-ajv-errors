@@ -28,7 +28,12 @@ export default function betterAjvErrors<S, T, Options extends IInputOptions>(
 ): Options extends { format: 'js' } ? Array<IOutputError> : string {
   const { format = 'cli', indent = null, json = null }: IInputOptions = options ?? {};
 
-  const jsonRaw = json || JSON.stringify(data, null, indent ?? undefined);
+  // JSON.stringify(undefined) returns undefined (not a string), which causes
+  // parse() to crash with "Cannot read properties of undefined (reading 'charAt')".
+  // Coerce undefined to null so the serialiser always produces valid JSON,
+  // allowing the parser to succeed and the caller to receive a meaningful
+  // validation error message instead of an internal crash (issue #154).
+  const jsonRaw = json ?? JSON.stringify(data ?? null, null, indent ?? undefined) ?? 'null';
   const jsonAst = parse(jsonRaw);
 
   const customErrorToText = (error: BaseValidationError) => error.print().join('\n');
