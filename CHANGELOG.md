@@ -1,5 +1,11 @@
 # better-ajv-errors
 
+## 4.0.1
+
+### Patch Changes
+
+- fix: handle undefined/null data without crashing when data argument is undefined (issue #154)
+
 ## 4.0.0
 
 ### Major Changes
