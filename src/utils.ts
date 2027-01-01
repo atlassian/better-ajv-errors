@@ -25,10 +25,17 @@ export const isAnyOfError: (error: AjvError) => boolean = isXError('anyOf');
 export const isEnumError: (error: AjvError) => error is AjvError<EnumParams> = isXError('enum');
 export const getErrors = (node: ErrorNode | undefined): AjvError[] =>
   node && node.errors
-    ? node.errors.map(e =>
+    ? node.errors.flatMap(e =>
         e.keyword === 'errorMessage'
-          ? { ...(e as AjvError<ErrorMessageParams>).params.errors[0], message: e.message }
-          : e
+          ? // An `errorMessage` entry wraps one or more underlying AJV errors, each of which
+            // should produce a separate human-readable output item.  The original code only
+            // used `params.errors[0]`, silently dropping every additional underlying error
+            // when a single custom message covers multiple violations (issue #188).
+            (e as AjvError<ErrorMessageParams>).params.errors.map(underlyingError => ({
+              ...underlyingError,
+              message: e.message,
+            }))
+          : [e]
       )
     : [];
 
